@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{% block title %}Login{% endblock %}</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.5.0/font/bootstrap-icons.css">
+    {% block head %}
+    <style>
+        .login-bg {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #e3f0ff 0%, #f8f9fa 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .login-card {
+            border-radius: 16px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+            background: #fff;
+            padding: 2.5rem 2rem;
+            max-width: 400px;
+            width: 100%;
+        }
+        .login-title {
+            font-weight: 700;
+            font-size: 2rem;
+            color: #0d6efd;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .login-title i {
+            font-size: 2.2rem;
+            margin-right: 0.5rem;
+        }
+        .form-control {
+            border-radius: 8px;
+            font-size: 1.1rem;
+        }
+        .btn-primary {
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            padding: 0.75rem 0;
+        }
+        .alert {
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+    </style>
+    {% endblock %}
+</head>
+<body class="bg-light">
+    {% block content %}
+    <div class="login-bg">
+        <div class="login-card">
+            <div class="login-title">
+                <i class="bi bi-shield-lock"></i>Login
+            </div>
+            <form method="post" autocomplete="off">
+                <div class="mb-3">
+                    <label for="username" class="form-label"><i class="bi bi-person-circle"></i>Username</label>
+                    <input type="text" name="username" id="username" class="form-control" placeholder="Enter your username" required autofocus>
+                </div>
+                <div class="mb-3">
+                    <label for="password" class="form-label"><i class="bi bi-key"></i>Password</label>
+                    <input type="password" name="password" id="password" class="form-control" placeholder="Enter your password" required>
+                </div>
+                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-box-arrow-in-right me-1"></i>Login</button>
+            </form>
+            {% with messages = get_flashed_messages() %}
+              {% if messages %}
+                <div class="alert alert-danger mt-3">
+                {% for message in messages %}
+                  {{ message }}<br>
+                {% endfor %}
+                </div>
+              {% endif %}
+            {% endwith %}
+        </div>
+    </div>
+    {% endblock %}
+    {% block scripts %}
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+    // Redirect to login page if unauthorized error is detected
+    if (document.body.innerText.includes('Unauthorized')) {
+        window.location.href = '/login';
+    }
+    </script>
+    {% endblock %}
+</body>
+</html>

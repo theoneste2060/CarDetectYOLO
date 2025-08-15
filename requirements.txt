@@ -1,0 +1,9 @@
+Flask
+Flask-Login
+Flask-SQLAlchemy
+Flask-Bcrypt
+Flask-Bootstrap
+opencv-python
+ultralytics
+numpy
+werkzeug

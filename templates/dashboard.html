@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block head %}
+<style>
+    .led-indicator {
+        display: inline-block;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        border: 2px solid #fff;
+        background-color: #e0e0e0;
+        opacity: 0.4;
+    }
+    .led-green { background-color: #28a745; }
+    .led-yellow { background-color: #ffc107; }
+    .led-red { background-color: #dc3545; }
+    .led-on { opacity: 1; box-shadow: 0 0 12px 4px; }
+    .led-green.led-on { box-shadow: 0 0 12px 4px #28a745; }
+    .led-yellow.led-on { box-shadow: 0 0 12px 4px #ffc107; }
+    .led-red.led-on { box-shadow: 0 0 12px 4px #dc3545; }
+    .main-content {
+        padding: 2rem 1rem;
+        min-height: calc(100vh - 56px);
+        box-sizing: border-box;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+    .card {
+        min-width: 320px;
+        max-width: 100%;
+    }
+    .camera-feed {
+        max-width: 100%;
+        height: auto;
+        max-height: 320px;
+    }
+</style>
+{% endblock %}
+{% block content %}
+<div class="main-content">
+    <div class="row g-4">
+        {% for cam in cameras %}
+        <div class="col-12 col-md-6 col-lg-6">
+            <div class="card h-100">
+                <div class="card-header text-center d-flex align-items-center justify-content-center">
+                    <h5 class="mb-0 me-3">{{ cam.name }}</h5>
+                    <div class="d-flex align-items-center" id="led-group-{{ loop.index0 }}">
+                        <span class="led-indicator led-green me-1" title="Green LED"></span>
+                        <span class="led-indicator led-yellow me-1" title="Yellow LED"></span>
+                        <span class="led-indicator led-red" title="Red LED"></span>
+                    </div>
+                </div>
+                <div class="card-body text-center">
+                    <img src="{{ url_for('video_feed', cam_id=cam.id) }}" class="img-fluid camera-feed" style="cursor:pointer;" onclick="openFullscreen(this)">
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+function openFullscreen(imgElem) {
+    if (imgElem.requestFullscreen) {
+        imgElem.requestFullscreen();
+    } else if (imgElem.webkitRequestFullscreen) { /* Safari */
+        imgElem.webkitRequestFullscreen();
+    } else if (imgElem.msRequestFullscreen) { /* IE11 */
+        imgElem.msRequestFullscreen();
+    }
+}
+function updateLEDs() {
+    fetch('/traffic_states')
+        .then(response => response.json())
+        .then(states => {
+            for (let i = 0; i < states.length; i++) {
+                let group = document.getElementById('led-group-' + i);
+                if (!group) continue;
+                let leds = group.getElementsByClassName('led-indicator');
+                if (leds.length < 3) continue;
+                leds[0].classList.remove('led-on');
+                leds[1].classList.remove('led-on');
+                leds[2].classList.remove('led-on');
+                if (states[i] === 0) {
+                    leds[0].classList.add('led-on');
+                } else if (states[i] === 1) {
+                    leds[1].classList.add('led-on');
+                } else {
+                    leds[2].classList.add('led-on');
+                }
+            }
+        })
+        .catch(err => console.error('AJAX error:', err));
+}
+setInterval(updateLEDs, 1000);
+document.addEventListener('DOMContentLoaded', updateLEDs);
+</script>
+{% endblock %}
